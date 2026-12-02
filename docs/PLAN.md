@@ -6,7 +6,7 @@
 - 项目目录：`D:\SouceCode\python2net\audio\audiocpp-dotnet`
 - 参考项目：`D:\SouceCode\python2net\audio\audiocpp-go`
 - 上游源码：`D:\SouceCode\python2net\audio\audio.cpp`
-- 固定上游提交：`509929537ae6a673ab20cc2080e69d9e514559c3`
+- 固定上游提交：`8fb94055481f972da6fd9daaf866d37a0ceb44bc`
 - 上游远端：`https://github.com/0xShug0/audio.cpp`
 - 目标框架：`.NET 10 (net10.0)`
 - 初始 shim ABI：`1.0`

@@ -30,7 +30,7 @@ GitHub API 的日期字段一律归一化成 UTC（Z），而 commit 对象里�
 
 用法：
     python import-upstream-history.py --repo D:/SouceCode/python2net/audio/audio.cpp \
-        --to 509929537ae6a673ab20cc2080e69d9e514559c3 [--tags v0.9.0 v0.9.1 v0.9.2 v0.9.3 v0.9.4 v0.9.5]
+        --to 8fb94055481f972da6fd9daaf866d37a0ceb44bc [--tags v0.9.0 v0.9.1 v0.9.2 v0.9.3 v0.9.4 v0.9.5 v0.9.6 v0.9.7]
 
 令牌从 Git Credential Manager 取（git credential fill），不落盘。
 """
