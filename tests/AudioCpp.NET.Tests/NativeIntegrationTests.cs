@@ -84,7 +84,7 @@ public sealed class NativeIntegrationTests
         Assert.Equal(1u, info.AbiMajor);
         Assert.True(info.AbiMinor >= 4, $"the wrappers need structured-result schema 3 / abi 1.4+, reported 1.{info.AbiMinor}");
         Assert.False(string.IsNullOrWhiteSpace(info.ShimVersion));
-        Assert.Equal("8fb94055481f972da6fd9daaf866d37a0ceb44bc", info.AudioCppCommit);
+        Assert.Equal("21ba5b91f415a49c0756a06a9b1e8b37ea72e0a9", info.AudioCppCommit);
 
         foreach (var (bit, name) in new (ulong Bit, string Name)[]
         {

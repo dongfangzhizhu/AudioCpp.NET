@@ -100,7 +100,7 @@ def main():
             print(f"FATAL: expected 1 .so, got {so}")
             sys.exit(1)
         so_bytes = z.read(so[0])
-    pin = b"8fb94055481f972da6fd9daaf866d37a0ceb44bc"
+    pin = b"21ba5b91f415a49c0756a06a9b1e8b37ea72e0a9"
     print(f"so: {so[0]}  {len(so_bytes):,} B  embedded pin: {pin in so_bytes}")
     if pin not in so_bytes:
         print("FATAL: embedded pin mismatch")

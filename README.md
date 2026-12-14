@@ -34,8 +34,8 @@ dotnet run --project src/AudioCpp.NET.Console -- models download <id> --models-d
 
 - Upstream: `https://github.com/0xShug0/audio.cpp`
 - Pinned repository (fork): `https://github.com/dongfangzhizhu/audio.cpp`
-- Commit: `8fb94055481f972da6fd9daaf866d37a0ceb44bc` (`v0.9.7-33-g8fb94055`)
-- Fork additions on top of upstream `45773b1d`: `HF_ENDPOINT` mirror fallback and
+- Commit: `21ba5b91f415a49c0756a06a9b1e8b37ea72e0a9` (`v0.9.8-78-g21ba5b91`)
+- Fork additions on top of upstream `25dcf57d`: `HF_ENDPOINT` mirror fallback and
   Windows system CA store loading for package downloads (see ADR-0002 for why the pin
   lives on the fork).
 - Lock file: [`eng/upstream.lock.json`](eng/upstream.lock.json)

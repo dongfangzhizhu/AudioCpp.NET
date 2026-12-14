@@ -31,7 +31,7 @@ namespace {
 // pin check (CMakeLists.txt), the ABI smoke test, the managed integration test
 // and eng/upstream.lock.json all assert the same value, and
 // eng/packaging/stage-native.ps1 reads it back out of the built library.
-constexpr const char * kCommit = "8fb94055481f972da6fd9daaf866d37a0ceb44bc";
+constexpr const char * kCommit = "21ba5b91f415a49c0756a06a9b1e8b37ea72e0a9";
 #ifdef AUDIOCPP_DOTNET_BACKEND
 constexpr const char * kBackend = AUDIOCPP_DOTNET_BACKEND;
 #else
