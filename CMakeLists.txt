@@ -89,6 +89,11 @@ add_executable(audiocpp_dotnet_e2e native/tests/e2e_probe.cpp)
 target_include_directories(audiocpp_dotnet_e2e PRIVATE native/include)
 target_link_libraries(audiocpp_dotnet_e2e PRIVATE audiocpp_dotnet_native)
 
+# Options JSON parser unit test: header-only, no engine link, fast to build.
+add_executable(audiocpp_dotnet_options_test native/tests/options_json_test.cpp)
+target_include_directories(audiocpp_dotnet_options_test PRIVATE native/src)
+target_compile_features(audiocpp_dotnet_options_test PRIVATE cxx_std_17)
+
 if(APPLE)
   target_link_options(audiocpp_dotnet_native PRIVATE "-Wl,-exported_symbols_list,${CMAKE_CURRENT_SOURCE_DIR}/native/exports/exports_macos.txt")
 elseif(UNIX)

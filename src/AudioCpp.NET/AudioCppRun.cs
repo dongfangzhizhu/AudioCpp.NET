@@ -1,4 +1,6 @@
+using System.Text.Encodings.Web;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace AudioCpp.NET;
 
@@ -249,5 +251,12 @@ public static class AudioCppRunRequests
 
     private static string Number(float value) => value.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
-    internal static readonly JsonSerializerOptions SerializerOptions = new() { DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull };
+    // UnsafeRelaxedJsonEscaping keeps non-ASCII text (Chinese reference
+    // transcripts, prompts, ...) as raw UTF-8 instead of \uXXXX escapes. The
+    // payload is consumed by the native JSON parser, never embedded in HTML.
+    internal static readonly JsonSerializerOptions SerializerOptions = new()
+    {
+        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+    };
 }

@@ -1,4 +1,5 @@
 #include "audiocpp_dotnet.h"
+#include "options_json.h"
 
 #include "engine/framework/core/backend.h"
 #include "engine/framework/core/module.h"
@@ -244,67 +245,7 @@ engine::core::BackendType parse_backend(const char * value) {
     throw std::invalid_argument("unsupported backend: " + backend);
 }
 
-// Options stay a flat map, with one addition since upstream #566: a value that
-// is a JSON array of strings is routed to `arrays` (TaskRequest::option_arrays,
-// the *_list options a model_spec may declare, e.g. kokoro_tts phonemes). When
-// `arrays` is null (model-load options) array values are rejected, because
-// ModelLoadRequest::options upstream is scalar-only. Nested model configuration
-// still travels through load_options_json.
-void parse_options(
-    const char * json,
-    std::unordered_map<std::string, std::string> & result,
-    std::unordered_map<std::string, std::vector<std::string>> * arrays) {
-    if (json == nullptr || *json == '\0') return;
-    const std::string input(json);
-    size_t i = input.find('{');
-    if (i == std::string::npos) throw std::invalid_argument("options_json must be a JSON object");
-    while (++i < input.size()) {
-        while (i < input.size() && (input[i] == ' ' || input[i] == '\n' || input[i] == '\r' || input[i] == '\t' || input[i] == ',')) ++i;
-        if (i >= input.size() || input[i] == '}') break;
-        if (input[i] != '"') throw std::invalid_argument("options_json keys must be strings");
-        const size_t key_start = ++i;
-        const size_t key_end = input.find('"', key_start);
-        if (key_end == std::string::npos) throw std::invalid_argument("unterminated options_json key");
-        const std::string key = input.substr(key_start, key_end - key_start);
-        i = input.find(':', key_end);
-        if (i == std::string::npos) throw std::invalid_argument("invalid options_json object");
-        while (++i < input.size() && (input[i] == ' ' || input[i] == '\n' || input[i] == '\r' || input[i] == '\t')) {}
-        if (i < input.size() && input[i] == '[') {
-            // List-valued option: every element must be a string.
-            std::vector<std::string> values;
-            while (++i < input.size()) {
-                while (i < input.size() && (input[i] == ' ' || input[i] == '\n' || input[i] == '\r' || input[i] == '\t' || input[i] == ',')) ++i;
-                if (i >= input.size()) throw std::invalid_argument("unterminated options_json array value");
-                if (input[i] == ']') break;
-                if (input[i] != '"') throw std::invalid_argument("options_json array values must be strings");
-                const size_t value_start = ++i;
-                const size_t value_end = input.find('"', value_start);
-                if (value_end == std::string::npos) throw std::invalid_argument("unterminated options_json array value");
-                values.push_back(input.substr(value_start, value_end - value_start));
-                i = value_end;
-            }
-            if (i >= input.size()) throw std::invalid_argument("unterminated options_json array value");
-            if (arrays == nullptr)
-                throw std::invalid_argument(
-                    "array-valued option '" + key + "' is not accepted here; list options only apply to run/stream options");
-            (*arrays)[key] = std::move(values);
-            continue;
-        }
-        std::string value;
-        if (i < input.size() && input[i] == '"') {
-            const size_t value_start = ++i;
-            const size_t value_end = input.find('"', value_start);
-            if (value_end == std::string::npos) throw std::invalid_argument("unterminated options_json value");
-            value = input.substr(value_start, value_end - value_start);
-            i = value_end;
-        } else {
-            const size_t value_start = i;
-            while (i < input.size() && input[i] != ',' && input[i] != '}') ++i;
-            value = input.substr(value_start, i - value_start);
-        }
-        result[key] = value;
-    }
-}
+using audiocpp_dotnet::parse_options;
 
 // Style conditions ride in the flat option map. Scalar style knobs keep their
 // option keys; style tags arrive as "style_tag_<name>" pairs and are moved into

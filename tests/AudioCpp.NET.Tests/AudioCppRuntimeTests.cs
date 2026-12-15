@@ -1,3 +1,4 @@
+using System.Text.Json;
 using AudioCpp.NET;
 
 namespace AudioCpp.NET.Tests;
@@ -107,6 +108,48 @@ public sealed class AudioCppRuntimeTests
     public void EmptyOptionsAreNull()
     {
         Assert.Null(InvokeOptions(new Dictionary<string, string>()));
+    }
+
+    // Regression for audiocpp-dotnet#2: System.Text.Json used to escape non-ASCII
+    // text as \uXXXX, and the native option parser passed those backslash
+    // sequences to the model verbatim, so a Chinese reference_text produced
+    // nonsensical cloning output.
+    [Fact]
+    public void NonAsciiOptionValuesStayRawUtf8()
+    {
+        const string transcript = "主播说联播，今天我来说。";
+        var json = InvokeOptions(new Dictionary<string, string>
+        {
+            ["reference_text"] = transcript,
+            ["language"] = "zh",
+        });
+        Assert.NotNull(json);
+        Assert.Contains(transcript, json);
+        Assert.DoesNotContain("\\u", json);
+        using var document = JsonDocument.Parse(json);
+        Assert.Equal(transcript, document.RootElement.GetProperty("reference_text").GetString());
+    }
+
+    [Fact]
+    public void OptionValuesStillEscapeQuotesBackslashesAndNewlines()
+    {
+        const string text = "say \"hi\"\nline\\two";
+        var json = InvokeOptions(new Dictionary<string, string> { ["prompt_text"] = text });
+        Assert.NotNull(json);
+        Assert.DoesNotContain("\n", json);
+        using var document = JsonDocument.Parse(json);
+        Assert.Equal(text, document.RootElement.GetProperty("prompt_text").GetString());
+    }
+
+    [Fact]
+    public void RunRequestOptionsSerializeNonAsciiTextRaw()
+    {
+        const string transcript = "中文参考文本";
+        var json = AudioCppRunRequests.SerializeOptions(null,
+            new Dictionary<string, string> { ["reference_text"] = transcript }, null);
+        Assert.NotNull(json);
+        Assert.Contains(transcript, json);
+        Assert.DoesNotContain("\\u", json);
     }
 
     [Fact]

@@ -1,3 +1,4 @@
+using System.Text.Encodings.Web;
 using System.Text.Json;
 using AudioCpp.NET.Interop;
 
@@ -267,7 +268,15 @@ public sealed class AudioCppRuntime : IDisposable
         if (audioRequest.SampleRate <= 0 || audioRequest.Channels <= 0) throw new ArgumentException("SampleRate and Channels must be positive.", nameof(audioRequest));
     }
 
-    internal static string? ToJson(IReadOnlyDictionary<string, string>? values) => values is null || values.Count == 0 ? null : JsonSerializer.Serialize(values);
+    // Keep non-ASCII option values (for example a Chinese reference_text) as raw
+    // UTF-8 rather than \uXXXX escapes. System.Text.Json escapes them by default,
+    // and every option string ends up verbatim in the native option map.
+    internal static readonly JsonSerializerOptions SerializerOptions = new()
+    {
+        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+    };
+
+    internal static string? ToJson(IReadOnlyDictionary<string, string>? values) => values is null || values.Count == 0 ? null : JsonSerializer.Serialize(values, SerializerOptions);
 }
 
 internal static class CatalogJson
